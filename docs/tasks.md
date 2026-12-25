@@ -14,6 +14,12 @@ Each task is one commit on GitHub, and each one runs and can be tested on its ow
 | 7 | Summary line («عندك ٤ امتحانات جاية»), mobile checks (no horizontal scroll, 44px buttons), README. Lint + build must pass. | `npm run lint` and `npm run build` pass. Open on a phone. |
 | 8 | Deploy: push to GitHub, import to Vercel, add the two env variables, connect GitHub so every push deploys. | The Vercel link works on a phone. A new push makes a new deployment. |
 
+## After v1: a change request
+
+| # | Task | How to check it worked |
+|---|---|---|
+| 9 | Mo asked to edit upcoming exams, not only add and delete. Spec section 10 had "Editing existing exams" out of scope; this request replaces that line. Add an «تعديل» button on upcoming cards that opens the same form filled in. Database: an UPDATE policy for the student's own exams that haven't started yet, and only `subject` and `exam_at` may change (`supabase/002-edit-exams.sql`). Built on branch `feature/edit-exam`. | Edit an upcoming exam: the card and the countdown change, and so does the row in Table Editor. Finished exams have no «تعديل». |
+
 ## Where the build differs from the spec (and why)
 
 - **No `proxy.ts` and no server Supabase client.** The spec suggests them "where required". Every read and write happens in the browser and is protected by RLS, and the browser client refreshes the session by itself, so a proxy would add a call to Supabase on every page load for nothing. If a later version reads data on the server, add them then.

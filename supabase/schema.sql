@@ -33,7 +33,15 @@ create policy "Users can delete their own exams"
 on public.exams for delete to authenticated
 using ((select auth.uid()) = user_id);
 
--- No UPDATE in the MVP. Visitors who are not signed in get nothing at all.
+-- Edit: only your own exams, only while still upcoming (added after v1, same as 002-edit-exams.sql).
+drop policy if exists "Users can update their own upcoming exams" on public.exams;
+create policy "Users can update their own upcoming exams"
+on public.exams for update to authenticated
+using ((select auth.uid()) = user_id and exam_at > now())
+with check ((select auth.uid()) = user_id);
+
+-- Visitors who are not signed in get nothing at all. Signed-in students can change only subject and exam_at.
 revoke all on public.exams from anon;
 revoke update on public.exams from authenticated;
 grant select, insert, delete on public.exams to authenticated;
+grant update (subject, exam_at) on public.exams to authenticated;

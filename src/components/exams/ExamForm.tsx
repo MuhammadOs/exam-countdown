@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { addExam, friendlyError } from "@/lib/exams";
-import { localDateTimeToIso } from "@/lib/time";
+import { addExam, ExamLockedError, friendlyError, updateExam } from "@/lib/exams";
+import { isoToLocalInputs, localDateTimeToIso } from "@/lib/time";
 import type { Exam } from "@/lib/types";
 import { Modal } from "@/components/ui/Modal";
 
@@ -10,10 +10,19 @@ const MAX_SUBJECT = 80;
 
 const field = "min-h-12 w-full rounded-xl border border-line bg-background px-4 text-base outline-none focus:border-accent";
 
-export function AddExamForm({ userId, onAdded, onCancel }: { userId: string; onAdded: (exam: Exam) => void; onCancel: () => void }) {
-  const [subject, setSubject] = useState("");
-  const [date, setDate] = useState("");
-  const [time, setTime] = useState("");
+type Props = {
+  userId: string;
+  exam?: Exam; // given = edit this exam, missing = add a new one
+  onSaved: (exam: Exam) => void;
+  onCancel: () => void;
+};
+
+export function ExamForm({ userId, exam, onSaved, onCancel }: Props) {
+  const editing = Boolean(exam);
+  const initial = exam ? isoToLocalInputs(exam.exam_at) : { date: "", time: "" };
+  const [subject, setSubject] = useState(exam?.subject ?? "");
+  const [date, setDate] = useState(initial.date);
+  const [time, setTime] = useState(initial.time);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -32,15 +41,16 @@ export function AddExamForm({ userId, onAdded, onCancel }: { userId: string; onA
     setError(null);
     setSaving(true);
     try {
-      onAdded(await addExam(userId, name, examAt));
+      onSaved(exam ? await updateExam(exam.id, name, examAt) : await addExam(userId, name, examAt));
     } catch (err) {
-      setError(friendlyError(err)); // the form keeps what the student typed
+      // the form keeps what the student typed
+      setError(err instanceof ExamLockedError ? "الامتحان ده بدأ خلاص، ومينفعش يتعدل" : friendlyError(err));
       setSaving(false);
     }
   }
 
   return (
-    <Modal title="ضيف امتحان" onClose={saving ? () => {} : onCancel}>
+    <Modal title={editing ? "عدّل الامتحان" : "ضيف امتحان"} onClose={saving ? () => {} : onCancel}>
       <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
         <label className="flex flex-col gap-1.5">
           <span className="text-sm font-medium">اسم المادة</span>
@@ -77,7 +87,7 @@ export function AddExamForm({ userId, onAdded, onCancel }: { userId: string; onA
             disabled={saving}
             className="min-h-12 flex-1 rounded-xl bg-accent font-bold text-white hover:bg-accent/90 disabled:opacity-60"
           >
-            {saving ? "بنحفظ..." : "حفظ الامتحان"}
+            {saving ? "بنحفظ..." : editing ? "حفظ التعديل" : "حفظ الامتحان"}
           </button>
           <button type="button" onClick={onCancel} disabled={saving} className="min-h-12 rounded-xl bg-card-2 px-5 font-medium hover:bg-line disabled:opacity-60">
             إلغاء

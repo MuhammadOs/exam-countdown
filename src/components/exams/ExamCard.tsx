@@ -2,7 +2,7 @@ import { formatExamDate, timeLeft } from "@/lib/time";
 import type { Exam } from "@/lib/types";
 import { Countdown } from "./Countdown";
 
-type Props = { exam: Exam; now: number; finished: boolean; nearest?: boolean; onDelete: (exam: Exam) => void };
+type Props = { exam: Exam; now: number; finished: boolean; nearest?: boolean; onEdit: (exam: Exam) => void; onDelete: (exam: Exam) => void };
 
 function DeleteButton({ exam, onDelete }: Pick<Props, "exam" | "onDelete">) {
   return (
@@ -16,7 +16,19 @@ function DeleteButton({ exam, onDelete }: Pick<Props, "exam" | "onDelete">) {
   );
 }
 
-export function ExamCard({ exam, now, finished, nearest, onDelete }: Props) {
+function EditButton({ exam, onEdit }: Pick<Props, "exam" | "onEdit">) {
+  return (
+    <button
+      onClick={() => onEdit(exam)}
+      aria-label={`تعديل ${exam.subject}`}
+      className="min-h-11 min-w-11 shrink-0 rounded-xl px-3 text-sm text-muted hover:bg-accent/10 hover:text-accent-soft"
+    >
+      تعديل
+    </button>
+  );
+}
+
+export function ExamCard({ exam, now, finished, nearest, onEdit, onDelete }: Props) {
   if (finished) {
     return (
       <article className="flex items-center gap-3 rounded-2xl bg-card/60 py-2 pe-2 ps-4">
@@ -37,7 +49,10 @@ export function ExamCard({ exam, now, finished, nearest, onDelete }: Props) {
           <h3 className="truncate text-lg font-bold">{exam.subject}</h3>
           <p className="text-sm text-muted">{formatExamDate(exam.exam_at)}</p>
         </div>
-        <DeleteButton exam={exam} onDelete={onDelete} />
+        <div className="-me-2 -mt-1 flex shrink-0">
+          <EditButton exam={exam} onEdit={onEdit} />
+          <DeleteButton exam={exam} onDelete={onDelete} />
+        </div>
       </div>
       <Countdown left={timeLeft(exam.exam_at, now)} />
     </article>

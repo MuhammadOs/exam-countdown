@@ -43,6 +43,17 @@ export async function addExam(userId: string, subject: string, examAt: string): 
   return data;
 }
 
+// Thrown when RLS refuses an edit: the exam already started (or isn't this user's).
+export class ExamLockedError extends Error {}
+
+// Edit the subject and/or time of an upcoming exam. RLS allows it only for this user's exams that haven't started yet.
+export async function updateExam(id: string, subject: string, examAt: string): Promise<Exam> {
+  const { data, error } = await getSupabase().from("exams").update({ subject, exam_at: examAt }).eq("id", id).select(COLUMNS);
+  if (error) throw error;
+  if (!data || data.length === 0) throw new ExamLockedError(`Exam ${id} was not updated (already started, or not this user's)`);
+  return data[0];
+}
+
 // Delete one exam. RLS only lets a student delete their own, so 0 rows means "not yours" or "already gone".
 export async function deleteExam(id: string): Promise<void> {
   const { error, count } = await getSupabase().from("exams").delete({ count: "exact" }).eq("id", id);
