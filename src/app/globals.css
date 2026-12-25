@@ -23,9 +23,10 @@ body {
   overflow-x: hidden;
 }
 
-/* Native date/time pickers: light icons on the dark inputs */
+/* Native date/time picker icons. color-scheme: dark (above) already draws them white,
+   so no filter here: an invert() turned them dark grey on the dark inputs. */
 input[type="date"]::-webkit-calendar-picker-indicator,
 input[type="time"]::-webkit-calendar-picker-indicator {
-  filter: invert(1);
-  opacity: 0.7;
+  opacity: 1;
+  cursor: pointer;
 }
