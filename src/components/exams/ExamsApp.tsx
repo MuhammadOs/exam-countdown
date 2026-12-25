@@ -85,15 +85,18 @@ export function ExamsApp() {
       {state.exams.length === 0 ? (
         <EmptyState onAdd={() => setAdding(true)} />
       ) : (
-        <>
-          <button
-            onClick={() => setAdding(true)}
-            className="min-h-12 w-full rounded-xl bg-accent px-5 font-bold text-white hover:bg-accent/90 sm:w-auto sm:self-start"
-          >
-            + ضيف امتحان
-          </button>
-          <ExamList exams={state.exams} onDelete={setToDelete} />
-        </>
+        <ExamList
+          exams={state.exams}
+          onDelete={setToDelete}
+          action={
+            <button
+              onClick={() => setAdding(true)}
+              className="min-h-12 w-full rounded-xl bg-accent px-5 font-bold text-white hover:bg-accent/90 sm:w-auto sm:self-start"
+            >
+              + ضيف امتحان
+            </button>
+          }
+        />
       )}
 
       {adding && <AddExamForm userId={state.userId} onAdded={onAdded} onCancel={() => setAdding(false)} />}
