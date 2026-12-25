@@ -5,6 +5,7 @@ import { ensureSession, friendlyError, listExams } from "@/lib/exams";
 import { isSupabaseConfigured } from "@/lib/supabase/client";
 import type { Exam } from "@/lib/types";
 import { AddExamForm } from "./AddExamForm";
+import { ExamList } from "./ExamList";
 import { EmptyState } from "./EmptyState";
 
 type State =
@@ -84,13 +85,7 @@ export function ExamsApp() {
           >
             + ضيف امتحان
           </button>
-          <ul className="flex flex-col gap-3">
-            {state.exams.map((exam) => (
-              <li key={exam.id} className="rounded-2xl bg-card p-4">
-                {exam.subject}
-              </li>
-            ))}
-          </ul>
+          <ExamList exams={state.exams} />
         </>
       )}
 
