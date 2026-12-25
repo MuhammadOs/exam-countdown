@@ -20,7 +20,9 @@ function finishedText(n: number) {
 }
 
 // Only this part re-renders every second.
-export function ExamList({ exams, onDelete, action }: { exams: Exam[]; onDelete: (exam: Exam) => void; action: ReactNode }) {
+type Props = { exams: Exam[]; onEdit: (exam: Exam) => void; onDelete: (exam: Exam) => void; action: ReactNode };
+
+export function ExamList({ exams, onEdit, onDelete, action }: Props) {
   const now = useNow();
   const { upcoming, finished } = splitExams(exams, now);
 
@@ -40,7 +42,7 @@ export function ExamList({ exams, onDelete, action }: { exams: Exam[]; onDelete:
           <ul className="flex flex-col gap-3">
             {upcoming.map((exam, i) => (
               <li key={exam.id}>
-                <ExamCard exam={exam} now={now} finished={false} nearest={i === 0} onDelete={onDelete} />
+                <ExamCard exam={exam} now={now} finished={false} nearest={i === 0} onEdit={onEdit} onDelete={onDelete} />
               </li>
             ))}
           </ul>
@@ -53,7 +55,7 @@ export function ExamList({ exams, onDelete, action }: { exams: Exam[]; onDelete:
           <ul className="flex flex-col gap-2">
             {finished.map((exam) => (
               <li key={exam.id}>
-                <ExamCard exam={exam} now={now} finished onDelete={onDelete} />
+                <ExamCard exam={exam} now={now} finished onEdit={onEdit} onDelete={onDelete} />
               </li>
             ))}
           </ul>

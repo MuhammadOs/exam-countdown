@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { ensureSession, friendlyError, listExams } from "@/lib/exams";
 import { isSupabaseConfigured } from "@/lib/supabase/client";
 import type { Exam } from "@/lib/types";
-import { AddExamForm } from "./AddExamForm";
+import { ExamForm } from "./ExamForm";
 import { DeleteExamDialog } from "./DeleteExamDialog";
 import { ExamList } from "./ExamList";
 import { EmptyState } from "./EmptyState";
@@ -19,6 +19,7 @@ export function ExamsApp() {
     isSupabaseConfigured ? { status: "loading" } : { status: "error", message: "الإعدادات ناقصة: ضيف مفاتيح Supabase في ملف .env.local" },
   );
   const [adding, setAdding] = useState(false);
+  const [editing, setEditing] = useState<Exam | null>(null);
   const [toDelete, setToDelete] = useState<Exam | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
@@ -60,6 +61,12 @@ export function ExamsApp() {
     setToast("الامتحان اتضاف بنجاح");
   }
 
+  function onEdited(exam: Exam) {
+    setState((s) => (s.status === "ready" ? { ...s, exams: s.exams.map((e) => (e.id === exam.id ? exam : e)) } : s));
+    setEditing(null);
+    setToast("الامتحان اتعدّل");
+  }
+
   function onDeleted(id: string) {
     setState((s) => (s.status === "ready" ? { ...s, exams: s.exams.filter((e) => e.id !== id) } : s));
     setToDelete(null);
@@ -87,6 +94,7 @@ export function ExamsApp() {
       ) : (
         <ExamList
           exams={state.exams}
+          onEdit={setEditing}
           onDelete={setToDelete}
           action={
             <button
@@ -99,7 +107,8 @@ export function ExamsApp() {
         />
       )}
 
-      {adding && <AddExamForm userId={state.userId} onAdded={onAdded} onCancel={() => setAdding(false)} />}
+      {adding && <ExamForm userId={state.userId} onSaved={onAdded} onCancel={() => setAdding(false)} />}
+      {editing && <ExamForm userId={state.userId} exam={editing} onSaved={onEdited} onCancel={() => setEditing(null)} />}
       {toDelete && <DeleteExamDialog exam={toDelete} onDeleted={onDeleted} onCancel={() => setToDelete(null)} />}
 
       {toast && (

@@ -1,6 +1,6 @@
 # امتحاناتي · Exam Countdown
 
-A small web app for Egyptian students: add your exams, see a live countdown for each one, nearest first. Arabic, mobile-first, no sign-up.
+A small web app for Egyptian students: add your exams, see a live countdown for each one, nearest first, and edit or delete them. Arabic, mobile-first, no sign-up.
 
 Built as the live demo for the **Vibe Lab** workshop intro, in five steps:
 
@@ -21,7 +21,7 @@ Next.js (App Router) · TypeScript · Tailwind CSS · Supabase (anonymous sign-i
 ## Run it locally
 
 1. Create a Supabase project and turn on **Authentication → Sign In / Providers → Allow anonymous sign-ins**.
-2. In **SQL Editor**, run [supabase/schema.sql](supabase/schema.sql).
+2. In **SQL Editor**, run [supabase/schema.sql](supabase/schema.sql). (An existing v1 database only needs [supabase/002-edit-exams.sql](supabase/002-edit-exams.sql).)
 3. Copy `.env.example` to `.env.local` and fill in the URL and publishable key from **Connect**.
 4. Run:
 
@@ -38,4 +38,4 @@ Import the repo in Vercel, add the same two variables from `.env.example`, deplo
 
 ## How the data is protected
 
-Each visitor gets an anonymous Supabase user. The `exams` table has RLS on, so a student can only read, add and delete their own rows, and visitors who are not signed in get nothing. The publishable key in the browser is safe for that reason. Exams stay on the same browser: clearing the browser data starts a new, empty list.
+Each visitor gets an anonymous Supabase user. The `exams` table has RLS on, so a student can only read, add, edit (while still upcoming) and delete their own rows, and visitors who are not signed in get nothing. The publishable key in the browser is safe for that reason. Exams stay on the same browser: clearing the browser data starts a new, empty list.

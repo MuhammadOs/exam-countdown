@@ -50,3 +50,10 @@ export function formatExamDate(examAt: string): string {
   const d = new Date(examAt);
   return `${dateFmt.format(d)} · ${timeFmt.format(d)}`;
 }
+
+// The reverse of localDateTimeToIso: a stored timestamp → values for the native date/time inputs, in device time.
+export function isoToLocalInputs(examAt: string): { date: string; time: string } {
+  const d = new Date(examAt);
+  const p = (n: number) => String(n).padStart(2, "0");
+  return { date: `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`, time: `${p(d.getHours())}:${p(d.getMinutes())}` };
+}
