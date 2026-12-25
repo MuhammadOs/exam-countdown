@@ -5,6 +5,7 @@ import { ensureSession, friendlyError, listExams } from "@/lib/exams";
 import { isSupabaseConfigured } from "@/lib/supabase/client";
 import type { Exam } from "@/lib/types";
 import { AddExamForm } from "./AddExamForm";
+import { DeleteExamDialog } from "./DeleteExamDialog";
 import { ExamList } from "./ExamList";
 import { EmptyState } from "./EmptyState";
 
@@ -18,6 +19,7 @@ export function ExamsApp() {
     isSupabaseConfigured ? { status: "loading" } : { status: "error", message: "الإعدادات ناقصة: ضيف مفاتيح Supabase في ملف .env.local" },
   );
   const [adding, setAdding] = useState(false);
+  const [toDelete, setToDelete] = useState<Exam | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
   // Bumped by "حاول تاني" to run the load effect again.
@@ -58,6 +60,11 @@ export function ExamsApp() {
     setToast("الامتحان اتضاف بنجاح");
   }
 
+  function onDeleted(id: string) {
+    setState((s) => (s.status === "ready" ? { ...s, exams: s.exams.filter((e) => e.id !== id) } : s));
+    setToDelete(null);
+  }
+
   if (state.status === "loading") return <Loading />;
 
   if (state.status === "error") {
@@ -85,11 +92,12 @@ export function ExamsApp() {
           >
             + ضيف امتحان
           </button>
-          <ExamList exams={state.exams} />
+          <ExamList exams={state.exams} onDelete={setToDelete} />
         </>
       )}
 
       {adding && <AddExamForm userId={state.userId} onAdded={onAdded} onCancel={() => setAdding(false)} />}
+      {toDelete && <DeleteExamDialog exam={toDelete} onDeleted={onDeleted} onCancel={() => setToDelete(null)} />}
 
       {toast && (
         <div role="status" className="fixed inset-x-4 bottom-6 z-40 mx-auto max-w-sm rounded-xl bg-done px-4 py-3 text-center font-medium text-background shadow-lg">
