@@ -32,6 +32,17 @@ export async function listExams(): Promise<Exam[]> {
   return data ?? [];
 }
 
+// Insert one exam for this user. RLS rejects any other user_id.
+export async function addExam(userId: string, subject: string, examAt: string): Promise<Exam> {
+  const { data, error } = await getSupabase()
+    .from("exams")
+    .insert({ user_id: userId, subject, exam_at: examAt })
+    .select(COLUMNS)
+    .single();
+  if (error) throw error;
+  return data;
+}
+
 // User-facing error text (Egyptian Arabic). The real error goes to the console.
 export function friendlyError(e: unknown): string {
   console.error(e);

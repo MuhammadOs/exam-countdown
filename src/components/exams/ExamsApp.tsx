@@ -4,17 +4,20 @@ import { useEffect, useState } from "react";
 import { ensureSession, friendlyError, listExams } from "@/lib/exams";
 import { isSupabaseConfigured } from "@/lib/supabase/client";
 import type { Exam } from "@/lib/types";
+import { AddExamForm } from "./AddExamForm";
 import { EmptyState } from "./EmptyState";
 
 type State =
   | { status: "loading" }
   | { status: "error"; message: string }
-  | { status: "ready"; exams: Exam[] };
+  | { status: "ready"; userId: string; exams: Exam[] };
 
 export function ExamsApp() {
   const [state, setState] = useState<State>(
     isSupabaseConfigured ? { status: "loading" } : { status: "error", message: "الإعدادات ناقصة: ضيف مفاتيح Supabase في ملف .env.local" },
   );
+  const [adding, setAdding] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
 
   // Bumped by "حاول تاني" to run the load effect again.
   const [attempt, setAttempt] = useState(0);
@@ -24,9 +27,9 @@ export function ExamsApp() {
     let cancelled = false;
     (async () => {
       try {
-        await ensureSession();
+        const userId = await ensureSession();
         const exams = await listExams();
-        if (!cancelled) setState({ status: "ready", exams });
+        if (!cancelled) setState({ status: "ready", userId, exams });
       } catch (e) {
         if (!cancelled) setState({ status: "error", message: friendlyError(e) });
       }
@@ -36,9 +39,22 @@ export function ExamsApp() {
     };
   }, [attempt]);
 
+  // The success message hides itself after 3 seconds.
+  useEffect(() => {
+    if (!toast) return;
+    const id = setTimeout(() => setToast(null), 3000);
+    return () => clearTimeout(id);
+  }, [toast]);
+
   function retry() {
     setState({ status: "loading" });
     setAttempt((n) => n + 1);
+  }
+
+  function onAdded(exam: Exam) {
+    setState((s) => (s.status === "ready" ? { ...s, exams: [...s.exams, exam] } : s));
+    setAdding(false);
+    setToast("الامتحان اتضاف بنجاح");
   }
 
   if (state.status === "loading") return <Loading />;
@@ -56,16 +72,36 @@ export function ExamsApp() {
     );
   }
 
-  if (state.exams.length === 0) return <EmptyState />;
-
   return (
-    <ul className="flex flex-col gap-3">
-      {state.exams.map((exam) => (
-        <li key={exam.id} className="rounded-2xl bg-card p-4">
-          {exam.subject}
-        </li>
-      ))}
-    </ul>
+    <>
+      {state.exams.length === 0 ? (
+        <EmptyState onAdd={() => setAdding(true)} />
+      ) : (
+        <>
+          <button
+            onClick={() => setAdding(true)}
+            className="min-h-12 w-full rounded-xl bg-accent px-5 font-bold text-white hover:bg-accent/90 sm:w-auto sm:self-start"
+          >
+            + ضيف امتحان
+          </button>
+          <ul className="flex flex-col gap-3">
+            {state.exams.map((exam) => (
+              <li key={exam.id} className="rounded-2xl bg-card p-4">
+                {exam.subject}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+
+      {adding && <AddExamForm userId={state.userId} onAdded={onAdded} onCancel={() => setAdding(false)} />}
+
+      {toast && (
+        <div role="status" className="fixed inset-x-4 bottom-6 z-40 mx-auto max-w-sm rounded-xl bg-done px-4 py-3 text-center font-medium text-background shadow-lg">
+          {toast}
+        </div>
+      )}
+    </>
   );
 }
 
