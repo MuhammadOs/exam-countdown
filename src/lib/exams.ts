@@ -43,6 +43,13 @@ export async function addExam(userId: string, subject: string, examAt: string): 
   return data;
 }
 
+// Delete one exam. RLS only lets a student delete their own, so 0 rows means "not yours" or "already gone".
+export async function deleteExam(id: string): Promise<void> {
+  const { error, count } = await getSupabase().from("exams").delete({ count: "exact" }).eq("id", id);
+  if (error) throw error;
+  if (count === 0) throw new Error(`Exam ${id} was not deleted (not found, or not this user's)`);
+}
+
 // User-facing error text (Egyptian Arabic). The real error goes to the console.
 export function friendlyError(e: unknown): string {
   console.error(e);

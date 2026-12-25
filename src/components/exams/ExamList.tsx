@@ -6,7 +6,7 @@ import { useNow } from "@/lib/useNow";
 import { ExamCard } from "./ExamCard";
 
 // Only this part re-renders every second.
-export function ExamList({ exams }: { exams: Exam[] }) {
+export function ExamList({ exams, onDelete }: { exams: Exam[]; onDelete: (exam: Exam) => void }) {
   const now = useNow();
   const { upcoming, finished } = splitExams(exams, now);
 
@@ -18,7 +18,7 @@ export function ExamList({ exams }: { exams: Exam[] }) {
           <ul className="flex flex-col gap-3">
             {upcoming.map((exam, i) => (
               <li key={exam.id}>
-                <ExamCard exam={exam} now={now} finished={false} nearest={i === 0} />
+                <ExamCard exam={exam} now={now} finished={false} nearest={i === 0} onDelete={onDelete} />
               </li>
             ))}
           </ul>
@@ -31,7 +31,7 @@ export function ExamList({ exams }: { exams: Exam[] }) {
           <ul className="flex flex-col gap-2">
             {finished.map((exam) => (
               <li key={exam.id}>
-                <ExamCard exam={exam} now={now} finished />
+                <ExamCard exam={exam} now={now} finished onDelete={onDelete} />
               </li>
             ))}
           </ul>
